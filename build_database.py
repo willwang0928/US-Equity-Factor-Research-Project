@@ -17,6 +17,7 @@ import yfinance as yf
 DB_PATH = "stocks.db"
 
 WIKIPEDIA_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+CHANGES_URL = "https://en.wikipedia.org/wiki/Historical_components_of_the_S%26P_500"
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -68,12 +69,15 @@ def reconstruct_membership(cursor):
     """Walks Wikipedia's Added/Removed event history in chronological order
     to reconstruct historical S&P 500 membership intervals."""
     tables = pd.read_html(WIKIPEDIA_URL, storage_options={"User-Agent": USER_AGENT})
-    changes = tables[1]
+    changes_tables = pd.read_html(CHANGES_URL, storage_options={"User-Agent": USER_AGENT})
+    changes = changes_tables[0]
     changes.columns = [
         col[0] if col[0] == col[1] else " ".join(col) for col in changes.columns
     ]
     changes["Effective Date"] = pd.to_datetime(changes["Effective Date"])
     changes = changes.sort_values("Effective Date", ascending=True)
+    changes["Added Ticker"] = changes["Added Ticker"].str.strip(" |")
+    changes["Removed Ticker"] = changes["Removed Ticker"].str.strip(" |")
 
     active_tickers = {}
     completed_intervals = []
@@ -93,6 +97,14 @@ def reconstruct_membership(cursor):
     for ticker, start_date in active_tickers.items():
         completed_intervals.append((ticker, start_date, None))
 
+    completed_tickers = []
+    for ticker in completed_intervals:
+        completed_tickers.append(ticker[0])
+    for _, row in tables[0].iterrows():
+        ticker = row['Symbol']
+        if ticker not in active_tickers and ticker not in completed_tickers:
+            completed_intervals.append((ticker, pd.to_datetime(row['Date added']), None))
+            
     cleaned = []
     for ticker, start_date, end_date in completed_intervals:
         if ticker in EXCLUDED_TICKERS:
@@ -148,6 +160,31 @@ def download_ohlcv(cursor):
 
     print(f"{len(failed_tickers)} tickers failed (no data available): {failed_tickers}")
 
+def download_missing_ohlcv(cursor):
+    cursor.execute("SELECT DISTINCT Ticker, Start_Date, End_Date FROM membership WHERE Ticker NOT IN (SELECT Ticker FROM tickers)")
+    constituents = cursor.fetchall()
+    failed_tickers = []
+    for ticker, start_date, end_date in constituents:
+        try:
+            end = end_date if end_date else date.today().strftime("%Y-%m-%d")
+            price_data = yf.download(ticker, start=start_date, end=end, auto_adjust=True)
+            
+            if price_data.empty:
+                failed_tickers.append(ticker)
+                continue
+            
+            price_data = price_data.reset_index()
+            price_data.columns = price_data.columns.droplevel("Ticker")
+            price_data["Ticker"] = ticker
+            price_data["Date"] = price_data["Date"].dt.strftime("%Y-%m-%d")
+            
+            rows = list(price_data[["Ticker", "Date", "Open", "High", "Low", "Close", "Volume"]].itertuples(index=False, name=None))
+            
+            cursor.executemany("INSERT INTO tickers (Ticker, Date, Open, High, Low, Close, Volume) VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+        except Exception as e:
+            failed_tickers.append(ticker)
+            print(f"{ticker} failed: {e}")
+    print(f"{len(failed_tickers)} tickers failed (no data available): {failed_tickers}")
 
 def build_database():
     connection = sqlite3.connect(DB_PATH)

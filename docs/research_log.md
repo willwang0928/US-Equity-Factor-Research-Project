@@ -229,3 +229,15 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Possible bias, not proven:** Missing companies include losers that failed. A short position would have profited from them, so their absence may make long-short momentum look worse, not better.
 
 **Next:** Run both downloads, then rerun the same experiment with the same rules. The settings will not be changed to get a better number.
+
+### 2026-12-24 — Yahoo trial, and Tiingo chosen as second price source
+
+**Yahoo trial (15 companies):** 0 found. Yahoo answered normally but no longer holds these companies.
+
+**Tiingo's public ticker list, checked for all 610:** dates fit for 212 (35%), partly fit for 24, and do not fit for 374. Some of the 212 are reused tickers (Chrysler `C`, Washington Mutual `WM`), so about 200 is the realistic ceiling.
+
+**Still uneven:** dates fit for 55% of companies removed for size but 23% of acquired ones. Lehman, Enron and WorldCom are absent. The remaining gap still depends on what happened to the company.
+
+**Decision:** Yahoo first, then `recover_tiingo.py` only for what Yahoo missed, because Tiingo's free plan allows 50 requests an hour. Same coverage and bad-price checks. The name must match, or prices must stop within 15 days of the index exit.
+
+**Bug fixed:** Two companies could share an ID when they used the same ticker and start date (Sears and Sprint, both `S` from 1996). IDs now include the exit date.

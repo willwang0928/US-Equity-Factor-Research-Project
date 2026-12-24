@@ -241,3 +241,28 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Decision:** Yahoo first, then `recover_tiingo.py` only for what Yahoo missed, because Tiingo's free plan allows 50 requests an hour. Same coverage and bad-price checks. The name must match, or prices must stop within 15 days of the index exit.
 
 **Bug fixed:** Two companies could share an ID when they used the same ticker and start date (Sears and Sprint, both `S` from 1996). IDs now include the exit date.
+
+### 2026-12-24 — Data sourcing strategy
+
+**Why:** William stopped adding providers one at a time and asked for a fixed strategy, comparing Yahoo, Tiingo and EODHD on delisted coverage, reputation, price adjustment and reproducibility.
+
+**Approved by William:**
+- A fixed provider order, one provider per security, and never joining two providers' prices into one history.
+- Compare daily returns where providers overlap.
+- Record the source of every price history: provider, ticker, download date, coverage and file fingerprint.
+- Run the free EODHD coverage check, choose the final order, then stop looking for providers. Freeze the data by 2026-12-25.
+
+**Changed by William:**
+- No fixed pass mark yet. The proposed 70% match rate and "two of Lehman, Enron, WorldCom" were not adopted. The decision will use coverage by year, reason for removal, and actual availability of prices.
+- The return-comparison limits (250 shared days, at most 1% of days differing by more than 1 percentage point) are preliminary screening rules. Passing them does not prove data quality.
+- Assumed delisting losses belong only in separate sensitivity experiments. They are never written into price histories as if observed.
+
+**Proposed order, not final:** EODHD, Tiingo, Yahoo. The argument for one main provider is that survivors and failed companies should come from the same source, so provider differences do not look like survivorship effects.
+
+### 2026-12-24 — EODHD coverage check built (`check_eodhd.py`), not yet run
+
+**Free step:** Matches names in EODHD's ticker lists to the 483 missing companies that were members in 2000-2015.
+
+**Limit:** The lists contain no dates, so a name match does not prove that prices exist. EODHD says companies delisted before 2018 should be confirmed individually. Measuring real availability needs the paid plan (`--history`).
+
+**The reference's reasons hide failures:** Enron, WorldCom and Kmart are labelled "market cap", not "bankruptcy". The report adds a hand-made group of 15 companies that failed or were taken over by the government near their exit. It is descriptive only.

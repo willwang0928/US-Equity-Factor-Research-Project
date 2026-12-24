@@ -181,3 +181,31 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Consequence for the experiment:** Even our full historical universe is heavily survivor-tilted, so comparing it with today's members measures only part of the bias. Results from early years deserve the least trust.
 
 **Possible full fix (later):** CRSP through Columbia's WRDS subscription has historical members and delisted stock data. Undergraduate access is through library workstations or a faculty-sponsored research assistant account.
+
+### 2026-12-24 — Step 2b: looking for the missing companies in free data
+
+**Decision (William):** Try to recover missing prices first, check them for bad data, then move on to the backtest.
+
+**What was built:** `recover_missing.py` tries Yahoo for every missing company and saves to a separate file (`data/interim/recovered.db`). `stocks.db` is not changed.
+
+**Rules for accepting a company:** Yahoo's name matches, prices cover at least 90% of its time in the index, and no impossible prices. Suspect prices are kept but not accepted.
+
+**Why the name check matters:** Matching on dates alone gave two "finds" already in our database, and both were wrong. Chrysler matched `C` (now Citigroup) and Washington Mutual matched `WM` (now Waste Management).
+
+**Risk to remember:** 220 of the 610 missing companies were removed for size and many still trade, so Yahoo may have them. About 350 were acquired or went bankrupt, and Yahoo usually drops those. Recovery could make the data larger while leaving it survivor-biased.
+
+### 2026-12-24 — Step 3: backtest rules, written before seeing any result
+
+**Question:** How much does a momentum strategy's performance depend on the assumptions behind the backtest?
+
+**Base case:** Signal is the return from 12 months ago to 1 month ago. At each month end, rank index members, buy the top 10% and short the bottom 10% in equal weights, hold one month. Cost is 0.10% of every dollar traded.
+
+**Change one at a time:** cost 0% / 0.30%; today's members applied to all past dates; 20% / 30% held; lookback 6 / 9 months; each half of the period.
+
+**Period:** 2000-2015 only. 2016-2026 is locked: the code refuses to run it without an explicit unlock, to be used once at the end.
+
+**Main measure:** Change in Sharpe ratio of the long-short portfolio against the base case, with a 95% range from a paired 12-month block bootstrap. A range that includes zero means the change cannot be told apart from luck.
+
+**Hypothesis (William, 2026-12-23):** The choice of companies will matter substantially; the direction is uncertain.
+
+**Known limits:** No borrowing fees for shorts, trades at the same month-end close used for the signal, and early years have many missing companies.

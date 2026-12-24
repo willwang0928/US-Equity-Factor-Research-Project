@@ -14,7 +14,6 @@ import argparse
 import csv
 import io
 import os
-import re
 import sqlite3
 import time
 import urllib.request
@@ -23,26 +22,12 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 import compare_membership as cm
+from identity import KNOWN_RENAMES, review, same_company, successor_problem, words
 from provenance import record
 
 OUT, REPORT = "data/interim/recovered.db", "docs/recovery_report.md"
 TIINGO = "https://apimedia.tiingo.com/docs/tiingo/daily/supported_tickers.zip"
-NOISE = set("the inc incorporated corp corporation co company companies cos ltd limited plc group holdings holding "
-            "industries enterprises class common stock new of and nv sa".split())
-GENERIC = set("american general united first national international standard allied new southern northern western".split())
 day = date.fromisoformat
-
-
-def words(name):
-    name = name.lower().replace("'", "").replace(".", "")
-    return [w for w in re.sub(r"[^a-z0-9 ]", " ", name).split() if w not in NOISE]
-
-
-def same_company(a, b):
-    """Strict on purpose: first two meaningful words must match (one is enough only if it is not a generic word)."""
-    a, b = words(a), words(b)
-    n = min(2, len(a), len(b))
-    return n > 0 and a[:n] == b[:n] and (n == 2 or a == b or a[0] not in GENERIC)
 
 
 def price_problem(rows):
@@ -113,10 +98,10 @@ def try_yahoo(c, fetch):
         if not rows:
             continue
         cov = coverage(rows[0][0], rows[-1][0], c["start"], c["end"])
-        status = ("no overlap" if cov == 0 else "different company" if name and not same_company(name, c["name"])
+        status = ("no overlap" if cov == 0 else "different company" if name and not same_company(name, c["name"]) and c["id"] not in KNOWN_RENAMES
                   else "name unknown" if not name else "partial prices" if cov < 0.9 else "accepted")
         if status == "accepted":
-            return price_problem(rows) or status, t, name, cov, rows
+            return price_problem(rows) or successor_problem(c, [(r[0], r[4]) for r in rows]) or status, t, name, cov, rows
         if cov >= best[3]:
             best = (status, t, name, cov, rows)
     return best
@@ -170,6 +155,7 @@ def run(limit=None, fetch=fetch_yahoo, pause=0.6, out=OUT):
         CREATE TABLE IF NOT EXISTS prices (Id TEXT, Ticker TEXT, Date TEXT, Open REAL, High REAL, Low REAL, Close REAL,
                                            Volume REAL, PRIMARY KEY (Id, Date));""")
     companies = missing_companies()
+    review(con, companies)
     done, failures = {r[0] for r in con.execute("SELECT Id FROM results")}, 0
     for n, c in enumerate([c for c in companies if c["id"] not in done][:limit], 1):
         try:

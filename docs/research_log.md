@@ -209,3 +209,23 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Hypothesis (William, 2026-12-23):** The choice of companies will matter substantially; the direction is uncertain.
 
 **Known limits:** No borrowing fees for shorts, trades at the same month-end close used for the signal, and early years have many missing companies.
+
+### 2026-12-24 — Problem found: no prices from before a company joined
+
+**What:** `build_database.py` downloads prices only from the day each company joined the index. 340 of today's 500 members have no prices before 1999 for this reason.
+
+**Why it matters:** Momentum needs the previous 12 months, so new members were skipped for their first year. The "today's members" test is also invalid, because a naive backtest would use those companies' whole past.
+
+**Fix:** `fetch_history.py` downloads 1998 onward into the separate file. A series is accepted only if its daily returns match ours on shared days and it passes the bad-price checks. `stocks.db` is not changed.
+
+### 2026-12-24 — Step 3 first run (preliminary, original data only)
+
+**Result:** Base-case Sharpe is -0.20 (95% range -0.67 to 0.39). Average IC is 0.005 (t = 0.35). No evidence that momentum worked in this data in 2000-2015.
+
+**Checked before believing it:** Six tests in `test_backtest.py` pass, including one that changes future prices and confirms past results do not move. The worst month, April 2009 (-52.0% before costs), was rebuilt separately from daily prices and matched exactly. Daniel and Moskowitz, "Momentum Crashes", document the same March-May 2009 crash in full US data.
+
+**Sensitivity:** Costs have a clear but small effect (+0.05 with none, -0.10 at 0.30%). Lookback has larger point estimates, but the ranges include zero. The "today's members" row is not valid until the history is downloaded.
+
+**Possible bias, not proven:** Missing companies include losers that failed. A short position would have profited from them, so their absence may make long-short momentum look worse, not better.
+
+**Next:** Run both downloads, then rerun the same experiment with the same rules. The settings will not be changed to get a better number.

@@ -9,6 +9,7 @@ in data/interim/recovered.db. stocks.db is NOT changed.
 import sqlite3
 import time
 
+from provenance import record
 from recover_missing import OUT, price_problem
 
 START, END = "1998-12-01", "2026-08-15"
@@ -58,6 +59,7 @@ def main(fetch=fetch, pause=0.5, out=OUT):
         status = "no data" if not rows else price_problem(rows) or disagreement(rows, ours) or "accepted"
         if status == "accepted":
             con.executemany("INSERT OR REPLACE INTO history VALUES (?,?,?,?,?,?,?)", [(t, *r) for r in rows])
+            record(con, t, "Yahoo", t, rows)
         con.execute("INSERT OR REPLACE INTO history_results VALUES (?,?)", (t, status))
         con.commit()
         print(f"{n:4d} {t:6s} {status}")

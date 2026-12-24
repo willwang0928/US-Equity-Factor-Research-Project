@@ -266,3 +266,17 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Limit:** The lists contain no dates, so a name match does not prove that prices exist. EODHD says companies delisted before 2018 should be confirmed individually. Measuring real availability needs the paid plan (`--history`).
 
 **The reference's reasons hide failures:** Enron, WorldCom and Kmart are labelled "market cap", not "bankruptcy". The report adds a hand-made group of 15 companies that failed or were taken over by the government near their exit. It is descriptive only.
+
+### 2026-12-24 — FINAL data sources: Yahoo first, Tiingo second
+
+**Decision (William):** No paid data. The project should be something anyone can rebuild for free. This removes EODHD. No further providers will be added, and the dataset is frozen by 2026-12-25.
+
+**Order:** 1. Yahoo. 2. Tiingo, only for companies Yahoo does not have. One provider per security, never joined.
+
+**Cost of this choice:** Tiingo's dates fit about 200 of the 610 missing companies, so most stay missing, including Lehman, Enron and WorldCom. Survivors will mostly come from Yahoo and recovered delisted companies mostly from Tiingo, so a provider difference could look like a survivorship effect.
+
+**How that risk is checked:** `validate_sources.py` compares daily returns for 30 randomly chosen companies that both providers have, plus `DHR`, `HIG` and `WMB`. The limits are screening rules only. It cannot test companies that only Tiingo has, which stay labelled as single source.
+
+**Source tracking:** Each added history gets a row in the `provenance` table: provider, ticker, download time, date range, row count and fingerprint.
+
+**`check_eodhd.py`:** Never run. Kept only as a record of what was considered.

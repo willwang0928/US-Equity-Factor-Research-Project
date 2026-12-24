@@ -8,7 +8,7 @@ A ticker is accepted only if ALL hold, because old tickers get reused by other c
   1. Yahoo's company name matches the member's name
   2. Yahoo's prices cover at least 90% of its time in the index (from 1996)
   3. The prices pass basic checks (none at or below zero, no one-day gain over 100%, no long frozen stretch)
-Everything else is kept in the report with the reason it was not accepted.
+Anything else stays in the report with the reason.
 """
 import argparse
 import csv
@@ -23,6 +23,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 import compare_membership as cm
+from provenance import record
 
 OUT, REPORT = "data/interim/recovered.db", "docs/recovery_report.md"
 TIINGO = "https://apimedia.tiingo.com/docs/tiingo/daily/supported_tickers.zip"
@@ -151,8 +152,7 @@ def write_report(companies, results, tiingo):
         ok = sum(results[c["id"]][0] == "accepted" for c in g)
         more = sum(maybe[c["id"]] and results[c["id"]][0] != "accepted" for c in g)
         out.append(f"| {k} | {len(g)} | {ok} ({ok / len(g):.0%}) | {more if tiingo else 'not checked'} |")
-    out += ["", "Tiingo matches use dates only, so they are leads and not confirmed companies.", "",
-            "**Warning:** if companies removed for size are recovered but acquired or bankrupt ones are not, "
+    out += ["", "Tiingo matches use dates only: leads, not confirmed companies.", "", "**Warning:** if companies removed for size are recovered but acquired or bankrupt ones are not, "
             "the recovered data is still survivor-biased.", "", "## Outcomes", ""]
     out += [f"- {k}: {v}" for k, v in count.most_common()]
     out += ["", "## Every company", "", "| Ticker | Member | Left | Reason | Result | Name at source | Coverage |", "|---|---|---|---|---|---|---|"]
@@ -170,9 +170,8 @@ def run(limit=None, fetch=fetch_yahoo, pause=0.6, out=OUT):
         CREATE TABLE IF NOT EXISTS prices (Id TEXT, Ticker TEXT, Date TEXT, Open REAL, High REAL, Low REAL, Close REAL,
                                            Volume REAL, PRIMARY KEY (Id, Date));""")
     companies = missing_companies()
-    done = {r[0] for r in con.execute("SELECT Id FROM results")}
-    failures, todo = 0, [c for c in companies if c["id"] not in done][:limit]
-    for n, c in enumerate(todo, 1):
+    done, failures = {r[0] for r in con.execute("SELECT Id FROM results")}, 0
+    for n, c in enumerate([c for c in companies if c["id"] not in done][:limit], 1):
         try:
             status, t, name, cov, rows = try_yahoo(c, fetch)
             failures = 0
@@ -186,6 +185,7 @@ def run(limit=None, fetch=fetch_yahoo, pause=0.6, out=OUT):
             continue
         if status == "accepted" or status.startswith("suspect"):
             con.executemany("INSERT OR REPLACE INTO prices VALUES (?,?,?,?,?,?,?,?)", [(c["id"], t, *r) for r in rows])
+            record(con, c["id"], "Yahoo", t, rows)
         con.execute("INSERT OR REPLACE INTO results VALUES (?,?,?,?,?)", (c["id"], status, t, name, cov))
         con.commit()
         print(f"{n:4d} {c['tickers'][0]:6s} {c['name'][:32]:32s} {status}")
@@ -196,5 +196,5 @@ def run(limit=None, fetch=fetch_yahoo, pause=0.6, out=OUT):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--limit", type=int, help="only try this many companies")
+    p.add_argument("--limit", type=int)
     run(p.parse_args().limit)

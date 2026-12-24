@@ -16,6 +16,7 @@ import urllib.request
 from datetime import date, timedelta
 
 import recover_missing as rm
+from provenance import record
 
 API, PER_HOUR = "https://api.tiingo.com/tiingo/daily/", 45
 
@@ -37,6 +38,10 @@ class Client:
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
+            if e.code == 429:
+                print("  Tiingo says the hourly limit is used up, waiting 61 minutes")
+                time.sleep(3660)
+                return self.get(path)
             if e.code in (401, 403):
                 raise SystemExit("Tiingo refused the key. Check TIINGO_API_KEY.")
             raise
@@ -93,6 +98,7 @@ def main(get=None, out=rm.OUT):
         if rows and (result == "accepted" or result.startswith("suspect")):
             con.execute("DELETE FROM prices WHERE Id = ?", (c["id"],))
             con.executemany("INSERT INTO prices VALUES (?,?,?,?,?,?,?,?)", [(c["id"], ticker, *r) for r in rows])
+            record(con, c["id"], "Tiingo", ticker, rows)
             con.execute("UPDATE results SET Status=?, Ticker=?, Name=?, Coverage=? WHERE Id=?", (result, ticker, f"{name} (Tiingo)", cov, c["id"]))
         con.execute("INSERT INTO tiingo_tried VALUES (?,?)", (c["id"], result))
         con.commit()

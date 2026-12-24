@@ -280,3 +280,15 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Source tracking:** Each added history gets a row in the `provenance` table: provider, ticker, download time, date range, row count and fingerprint.
 
 **`check_eodhd.py`:** Never run. Kept only as a record of what was considered.
+
+### 2026-12-24 — Yahoo pass finished, matches reviewed by hand
+
+**Result:** 71 of 610 missing companies accepted: 61 removed for size, 6 acquired, 4 other.
+
+**Wrong matches found among the accepted:** The buyer sometimes keeps the bought company's name and ticker, so the name check passed. `TT` is today's Trane Technologies (formerly Ingersoll Rand), not the old Trane. The same problem applies or may apply to `ITT` (1996-98), `TRV`, `USB`, `WEN` and `DD`.
+
+**New rule:** If a company was acquired or replaced but its price still moves more than 20 days after it left the index, it is marked suspect. The prices are kept in the file but not used. Exception: Goodyear, which the reference labels "acquired" although it is still listed as itself.
+
+**Right companies wrongly rejected:** 33 name mismatches were read one by one. Six are the same company under a new name (`CNX`, `NOV`, `OI`, `PCG`, `TEL`, `XRAY`) and are listed with reasons in `identity.py`. The other 27 stay rejected, for example Chrysler against Citigroup.
+
+**Decided before rerunning the backtest,** so these choices were not influenced by its results.

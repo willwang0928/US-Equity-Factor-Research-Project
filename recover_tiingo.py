@@ -64,15 +64,18 @@ def check(c, ticker, last, get):
     name = "name not checked: prices stop at index exit"
     if abs((rm.day(last) - exit_day).days) > 15:
         name = (get(ticker) or {}).get("name") or ""
-        if not rm.same_company(name, c["name"]):
+        if not rm.same_company(name, c["name"]) and c["id"] not in rm.KNOWN_RENAMES:
             return "different company" if name else "name unknown", name, 0.0, []
     first = max(rm.day(c["start"]), date(1996, 1, 1)) - timedelta(days=400)
     data = get(f"{ticker}/prices?startDate={first}&endDate={exit_day + timedelta(days=35)}") or []
     rows = [(d["date"][:10], *(float(d[k] or 0) for k in ("adjOpen", "adjHigh", "adjLow", "adjClose", "adjVolume"))) for d in data]
     if not rows:
         return "no data", name, 0.0, []
+    while len(rows) > 1 and rows[-1][0] > c["end"] and rows[-1][4] == rows[-2][4]:
+        rows.pop()                                  # flat filler rows after the company stopped trading
     cov = rm.coverage(rows[0][0], rows[-1][0], c["start"], c["end"])
-    return ("partial prices" if cov < 0.9 else rm.price_problem(rows) or "accepted"), name, cov, rows
+    return ("partial prices" if cov < 0.9 else rm.price_problem(rows) or rm.successor_problem(c, [(r[0], r[4]) for r in rows])
+            or "accepted"), name, cov, rows
 
 
 def main(get=None, out=rm.OUT):
@@ -87,7 +90,7 @@ def main(get=None, out=rm.OUT):
     if left:
         raise_(f"recover_missing.py has not checked {left} companies yet. Finish it first.")
     tried = {r[0] for r in con.execute("SELECT Id FROM tiingo_tried")}
-    todo = [x for x in candidates(companies, rm.tiingo_list() or {}) if status[x[0]["id"]] != "accepted" and x[0]["id"] not in tried]
+    todo = [x for x in candidates(companies, rm.tiingo_list() or {}) if status[x[0]["id"]] in ("no data", "partial prices") and x[0]["id"] not in tried]
     print(f"{len(todo)} companies to ask Tiingo about")
     for n, (c, ticker, last) in enumerate(todo, 1):
         try:

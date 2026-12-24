@@ -114,3 +114,70 @@ Separately, both merges introduced a column-name collision on `Date` (both `acti
 **Result:** `trading_target_dates` now holds one row per (ticker, rebalance-date) with `Close_1mo_ago`, `Close_12mo_ago`, and `Momentum = Close_1mo_ago / Close_12mo_ago - 1` (601 rows sampled/spot-checked for `CAT`: momentum ~17-38% through late 1976, ~118-145% through 2025-2026, both directionally consistent with CAT's actual price history). NaNs appear as expected for ticker/date combinations before that ticker's earliest available price data (e.g. `ABT`, `BAX`, `COP` in mid-1976) — not a bug, just no 12-month lookback data existing yet that early.
 
 **Why (design rationale):** `merge_asof`'s sort requirement is a common, non-obvious gotcha: the intuitive fix (sort by the grouping key, then the date) is exactly backwards — the library needs a globally monotonic `on` column regardless of `by`, and quietly errors rather than silently misbehaving, which is the safer failure mode but still cost real debugging time. Column-suffix collisions from repeated merges on same-named columns (`Date`, `Close`) are the same class of "silently confusing, not silently wrong" issue as the `ALLE |` pipe-corruption bug from 2026-08-16 — worth continuing to sanity-check merge output columns explicitly (`.columns`, `.head()`) rather than assuming a merge did what was intended.
+
+### 2026-12-23 — Quarantine layer for bad prices, and three reused tickers
+
+**Hypothesis:** The August checks (nulls, zero volume, OHLC consistency, price jumps) cannot catch a price series that looks normal but belongs to the wrong company. Checking when prices start against when the ticker joined the index should.
+
+**What was tried:** Scanned all 569 tickers (AI-assisted, read-only) for jumps, spike-and-reverse days, zero volume, and prices starting long after the index join date. The first plan was to delete eight tickers and flatten one DHR return. William changed it before anything was written: quarantine instead of delete, keep all membership records, verify identities from outside sources, investigate CVG first, and no return changes without independent evidence.
+
+**Result:** `clean_data.py` adds two tables and one view and leaves `tickers` and `membership` unchanged. New code should read `prices_clean`.
+- Reused tickers, verified externally: `FB` (a ProShares ETF), `PCLN` (a Pictet ETF), `ACT` (Enact Holdings). `META` and `BKNG` already hold the correct histories.
+- `CVG`: 50 missing days and 868 zero-volume days, because the series is not Convergys. It closes 2000 at $2.63; the company's 10-K says $45.31. Which security it is remains unknown.
+- `CBE`: investigating saved this one. 253 of 259 rows are plausible, so only 6 stray days near $0.08 are excluded.
+- `MEE`: two price levels mixed together with almost no volume. All rows excluded.
+- `NCC`, `CPWR`: the August deletion is not reflected in this database. The rows are present again, cause not confirmed.
+- `DHR`: the vendor over-adjusted for the 2016 Fortive spin-off, creating a fake +61% day. Issuer prices give +1.56%, so earlier prices are rescaled by 1.5636. Other days' returns are unchanged.
+- `BUD`: prices are the AB InBev ADR, not the former S&P member. Marked `review`, not excluded, pending a decision.
+- One-day moves over 100% fell from 341 to 2 (`HIG` 2008-12-05, `WMB` 2002-07-29). Both look like real crisis-era moves; not independently verified.
+
+Full before-and-after numbers: `docs/data_audit.md`.
+
+**Why (design rationale):** Quarantining keeps every decision reversible and visible. A rule that would have deleted CBE outright would also have thrown away one of the few former members with usable prices.
+
+**Correction to earlier entries:** This dataset is NOT survivorship-bias-free, despite the README and Phase 1 notes. `reconstruct_membership()` skips removals with no matching "Added" event. 225 of those tickers appear nowhere in `membership`, including `LEH`, `FNM`, `FRE` and `EK`. In July 2008, 266 members are found instead of about 500, and 248 of them are still open-ended. Cleaning prices does not fix this.
+
+**Pre-registered hypothesis (William, before any backtest):** Universe construction will substantially affect momentum performance, because former constituents are severely underrepresented. The direction of the effect on Sharpe is uncertain.
+
+**Next:** Investigate the missing former constituents as a separate step.
+
+### 2026-12-24 — `BUD` moved from review to excluded
+
+**Decision (William):** Exclude the `BUD` prices, after asking whether the company qualified as an S&P 500 member during the dates we have prices for.
+
+**Why:** It did not. The member was Anheuser-Busch, acquired by InBev on 2008-11-18. Our prices start 2009-07-01 and belong to AB InBev, a Belgian company outside the index. The two periods never overlap, so keeping the prices would let a backtest buy a stock that was not in the index.
+
+**What changed:** `BUD` status in `clean_data.py` is now `excluded` (4,301 rows). Raw prices and the membership record are kept.
+
+**Known issue, not fixed:** `membership` still shows `BUD` as active since 1976 with no end date. Its removal was never captured, so other open-ended records may be wrong in the same way. This belongs to the missing-constituents step.
+
+### 2026-12-24 — Step 2 begins: choosing a second membership source
+
+**Question:** For every ticker and date, was the company really in the index? Wikipedia's change table cannot answer this alone.
+
+**Two error types to measure separately:** (1) companies missing from `membership` (225 known, e.g. `LEH`); (2) companies recorded as never leaving (e.g. `BUD`).
+
+**Candidate for comparison:** `github.com/fja05680/sp500`, a point-in-time list from 1996. The maintainer says Wikipedia's list is incomplete, that some symbols may be missing in the first ~5 years, and suggests starting in 2001. It has no prices and treats a ticker change as a removal plus an addition, so renames must not be counted as errors.
+
+**Decision:** Compare only. `membership` is not changed in this step. No data has been downloaded yet.
+
+### 2026-12-24 — Step 2 result: 81% of companies that left the index are missing
+
+**What was tried:** `compare_membership.py` compares `membership` month by month (1996-01 to 2026-07) with fja05680/sp500, pinned to commit `6dbde3d`. Name changes are linked, so `FB` and `META` count as one company. Approved by William as compare-only: `membership` was not changed.
+
+**Correction to the previous entry:** The source was rewritten in December 2026. It now uses each day's real tickers, records renames, and is described as reliable from 1996, so the earlier "start in 2001" caution came from an outdated page.
+
+**Result:**
+- 749 companies left the index since 1996. We have no record of 608 (81%).
+- 491 are still in the index. We have no record of 2 (0.4%).
+- Coverage with usable prices: 34% in July 2000, 49% in 2008, 69% in 2015, 99% in 2026.
+
+**Interpretation:** The gap is not random. Whether a company is in our data depends almost entirely on whether it survived, which is the definition of survivorship bias. The earlier count of 225 only covered tickers in Wikipedia's change table and understated the problem.
+
+**The "never removed" error is small:** The clear cases are `BUD`, `CCR`, `ACT` and `COG`. Most other mismatches are mergers where the reference starts a new company and we keep one (e.g. `LIN` for Praxair), or date differences of under a month.
+
+**Limits:** The reference is a careful free source, not an S&P record. Mergers and 7 unlinked ticker changes mean 608 is approximate. It has no prices, so this shows who is missing, not how those stocks performed.
+
+**Consequence for the experiment:** Even our full historical universe is heavily survivor-tilted, so comparing it with today's members measures only part of the bias. Results from early years deserve the least trust.
+
+**Possible full fix (later):** CRSP through Columbia's WRDS subscription has historical members and delisted stock data. Undergraduate access is through library workstations or a faculty-sponsored research assistant account.

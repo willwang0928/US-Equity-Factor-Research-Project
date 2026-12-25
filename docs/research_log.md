@@ -322,3 +322,11 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Limits:** Coverage is 50% in 2000 and 86% in 2015, so the "historical members" version is still survivor-tilted and the true gap may be larger. Lehman, Enron and WorldCom are missing. No borrowing fees.
 
 **Not done:** 2016-2026 is still locked. Settings were not changed after seeing results.
+
+### 2026-12-25 — Interactive page
+
+**Why (William):** The terminal output was hard to follow and he wanted something interactive.
+
+**What was built:** `export_demo.py` runs 48 combinations of the existing settings on the frozen data for a private web page. The page shows each month's trades, lets you change the rules, and compares real past members with today's. It holds summary results and top stocks, not price histories.
+
+**Care taken:** The page counts how many versions the viewer tries and warns that more tries make lucky results easier. The official result is still the base case fixed in advance. 2016-2026 stays locked.

@@ -1,5 +1,7 @@
 # Data Layer (Phase 1)
 
+> **Snapshot from 2026-08-10, kept for history.** The counts below are out of date. For the current dataset see [`data_audit.md`](data_audit.md), [`membership_comparison.md`](membership_comparison.md) and [`data_freeze.md`](data_freeze.md).
+
 Summary of the data infrastructure built in Phase 1: a historically-reconstructed (incomplete, still survivor-tilted) S&P 500 universe with daily OHLCV, stored in SQLite (`stocks.db`, gitignored — not checked in). Full narrative of how this was built, and every bug found along the way, is in [`research_log.md`](research_log.md); this doc is the final-state snapshot.
 
 ## Schema

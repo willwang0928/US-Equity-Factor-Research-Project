@@ -33,7 +33,7 @@ Long-short Sharpe -0.13 (95% range -0.62 to 0.45)
 | Lookback 6 months | -0.11 | +0.02 | -0.25 to +0.31 | no | -0.06 | 342 |
 | Hold top/bottom 30% | -0.13 | -0.00 | -0.11 to +0.11 | no | -0.13 | 341 |
 
-Costs lower returns by construction, so their range excluding zero is not a finding. No correction for multiple comparisons.
+Costs lower returns by construction, so their range excluding zero is not a finding. Every other range includes zero.
 
 ## Each half on its own
 

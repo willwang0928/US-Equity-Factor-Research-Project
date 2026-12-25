@@ -381,3 +381,7 @@ Even the most generous assumption about the missing failures does not make the r
 **Wording:** The membership reference is "separate", not "independent", because it is also checked against Wikipedia. The 33 of 33 provider result covers tested companies, not all shared ones.
 
 **Housekeeping:** Run instructions added to the README, missing packages added to `requirements.txt`, the August data notes marked as out of date, and two tests added so the published result cannot drift.
+
+### 2026-12-25 — Slides restyled and reworded
+
+New visual style, and a new backup slide for the stress tests (now six main and eight backup slides). Wording on the slides now matches the second review: "separate" index history, survivorship as suggestive only, and "33 of 33 tested companies". No price or result changed.

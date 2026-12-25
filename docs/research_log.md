@@ -356,3 +356,28 @@ Full before-and-after numbers: `docs/data_audit.md`.
 ### 2026-12-25 — Presentation prepared
 
 Six main slides and seven backup slides for the Zheng interview (2026-12-28), using only numbers from the frozen results. The talk presents the Sharpe result as inconclusive, labels the bias split as exploratory, says that most companies that left are still missing, and states that AI wrote most of the code.
+
+### 2026-12-25 — Second review: gaps closed before the presentation
+
+William asked for any remaining problems to be fixed.
+
+**Claims that could not be reproduced:** The block-length check, the t-test and the "without April 2009" numbers came from one-off checks outside the repository. `robustness.py` now produces all of them, plus a second, separate implementation of the base case that matches to 1e-16.
+
+**New stress tests (added after the main result; none replaces the base case):**
+
+| Check | Sharpe |
+|---|---|
+| Base case | -0.13 |
+| Trade one day after the signal | -0.20 |
+| Borrowing fee of 1% / 3% a year on shorts | -0.16 / -0.22 |
+| Best case for 15 missing failures: shorted every one, each fell to zero | -0.04 |
+
+Even the most generous assumption about the missing failures does not make the result positive. The assumed losses are used only in that test and never written into price histories.
+
+**Multiple comparisons:** The eight bias ranges were widened to 99.4% (Bonferroni). Only look-ahead for all stocks (+2.7 to +5.6) and for winners (+4.0 to +14.4) still excludes zero. The survivorship effects do not. They should be described as suggestive.
+
+**Mistake caught while writing the test:** The first version of the one-day-later check used a January 2016 price for the last trade. That is inside the locked period. It now stops at December 2015. The rounded result did not change.
+
+**Wording:** The membership reference is "separate", not "independent", because it is also checked against Wikipedia. The 33 of 33 provider result covers tested companies, not all shared ones.
+
+**Housekeeping:** Run instructions added to the README, missing packages added to `requirements.txt`, the August data notes marked as out of date, and two tests added so the published result cannot drift.

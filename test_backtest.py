@@ -74,6 +74,17 @@ def test_real_month():
     print(f"      April 2009 by hand {by_hand:.4%}, engine {r:.4%}")
 
 
+def test_frozen_result():
+    """The published base case and April 2009 loss must not drift."""
+    r = bt.run(bt.Settings(), bt.load("all"))
+    assert round(bt.sharpe(r.long_short), 2) == -0.13 and round(r.long_short["2009-04"], 3) == -0.569
+
+
+def test_locked_years_unused():
+    """No month after 2015 may appear in a normal run."""
+    assert bt.run(bt.Settings(), bt.load("all")).index.max() == bt.LOCK
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

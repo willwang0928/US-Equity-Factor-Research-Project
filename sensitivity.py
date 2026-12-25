@@ -70,7 +70,7 @@ def main():
             "| Change | Sharpe | Difference | 95% range | Range excludes zero? | Long-only vs market, Sharpe | Stocks ranked |", "|---|---|---|---|---|---|---|"]
     out += [f"| {n} | {s:.2f} | {d:+.2f} | {l:+.2f} to {h:+.2f} | {'yes' if l > 0 or h < 0 else 'no'} | {a:.2f} | {k:.0f} |"
             for n, s, d, l, h, a, k in rows]
-    out += ["", "Costs lower returns by construction, so their range excluding zero is not a finding. No correction for multiple comparisons.",
+    out += ["", "Costs lower returns by construction, so their range excluding zero is not a finding. Every other range includes zero.",
             "", "## Each half on its own", "", "| Period | Sharpe | 95% range |", "|---|---|---|"]
     for a, z in (("2000-01", "2007-12"), ("2008-01", "2015-12")):
         x = base.long_short.loc[a:z]

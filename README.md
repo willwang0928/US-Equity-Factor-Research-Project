@@ -26,6 +26,28 @@ Run the finished strategy on the reserved period. Report the result honestly, wh
 **Phase 6 — Optional Stretch: ML Layer**
 Regression / gradient-boosted model combining the factors, using time-ordered cross-validation (never shuffled folds).
 
+## How to run it
+
+Python 3.11 or newer. All data sources are free. Databases are not in this repository, so step 1 downloads them.
+
+```
+pip install -r requirements.txt
+python3 main.py                  # 1. S&P 500 membership and Yahoo prices (long)
+python3 clean_data.py            # 2. quarantine bad data, write docs/data_audit.md
+python3 compare_membership.py    # 3. measure who is missing
+python3 recover_missing.py       # 4. look for missing companies on Yahoo
+python3 fetch_history.py         # 5. prices from before each company joined
+python3 recover_tiingo.py        # 6. second source, needs a free TIINGO_API_KEY (hours)
+python3 validate_sources.py      # 7. do the two sources agree?
+python3 freeze_data.py           # 8. final checks and fingerprints
+python3 test_backtest.py         # engine tests
+python3 sensitivity.py           # main experiment
+python3 bias_split.py            # survivorship against look-ahead
+python3 robustness.py            # stress tests
+```
+
+Yahoo and Tiingo revise old prices, so a fresh download will not match `docs/data_freeze.md` exactly.
+
 ## Principles
 
 - No frictionless backtests — transaction costs and slippage are modeled from Phase 3 onward

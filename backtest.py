@@ -45,6 +45,8 @@ def load(data="all"):
         tables = {r[0] for r in extra.execute("SELECT name FROM sqlite_master")}
         if "history" in tables:       # longer price history for companies we already have
             h = month_table(extra, "history", "Ticker")
+            good = pd.read_sql("SELECT Ticker FROM history_results WHERE Status = 'accepted'", extra).Ticker
+            h = h[h.Ticker.isin(good)]
             px = pd.concat([px[~px.Ticker.isin(h.Ticker)], h])
         if "results" in tables:       # companies found by recover_missing.py
             ok = pd.read_sql("SELECT Id FROM results WHERE Status = 'accepted'", extra).Id

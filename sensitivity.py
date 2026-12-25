@@ -67,10 +67,11 @@ def main():
     out += ["## Base case", "", f"Long-short Sharpe {b['Sharpe']:.2f} (95% range {lo:.2f} to {hi:.2f})", "", "| Measure | Value |", "|---|---|"]
     out += [f"| {k} | {v:,.3f} |" for k, v in b.items()]
     out += ["", "## Changing one assumption at a time", "",
-            "| Change | Sharpe | Difference | 95% range | Clear of luck? | Long-only vs market, Sharpe | Stocks ranked |", "|---|---|---|---|---|---|---|"]
+            "| Change | Sharpe | Difference | 95% range | Range excludes zero? | Long-only vs market, Sharpe | Stocks ranked |", "|---|---|---|---|---|---|---|"]
     out += [f"| {n} | {s:.2f} | {d:+.2f} | {l:+.2f} to {h:+.2f} | {'yes' if l > 0 or h < 0 else 'no'} | {a:.2f} | {k:.0f} |"
             for n, s, d, l, h, a, k in rows]
-    out += ["", "## Each half on its own", "", "| Period | Sharpe | 95% range |", "|---|---|---|"]
+    out += ["", "Costs lower returns by construction, so their range excluding zero is not a finding. No correction for multiple comparisons.",
+            "", "## Each half on its own", "", "| Period | Sharpe | 95% range |", "|---|---|---|"]
     for a, z in (("2000-01", "2007-12"), ("2008-01", "2015-12")):
         x = base.long_short.loc[a:z]
         l, h = np.percentile(sharpes(x, draws(len(x))), [2.5, 97.5])

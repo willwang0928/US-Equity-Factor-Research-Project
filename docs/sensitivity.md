@@ -22,7 +22,7 @@ Long-short Sharpe -0.13 (95% range -0.62 to 0.45)
 
 ## Changing one assumption at a time
 
-| Change | Sharpe | Difference | 95% range | Clear of luck? | Long-only vs market, Sharpe | Stocks ranked |
+| Change | Sharpe | Difference | 95% range | Range excludes zero? | Long-only vs market, Sharpe | Stocks ranked |
 |---|---|---|---|---|---|---|
 | Lookback 9 months | -0.23 | -0.10 | -0.26 to +0.06 | no | -0.12 | 341 |
 | Costs 0.30% | -0.22 | -0.09 | -0.13 to -0.07 | yes | -0.21 | 341 |
@@ -32,6 +32,8 @@ Long-short Sharpe -0.13 (95% range -0.62 to 0.45)
 | Today's members on all past dates | -0.11 | +0.02 | -0.16 to +0.22 | no | 0.20 | 393 |
 | Lookback 6 months | -0.11 | +0.02 | -0.25 to +0.31 | no | -0.06 | 342 |
 | Hold top/bottom 30% | -0.13 | -0.00 | -0.11 to +0.11 | no | -0.13 | 341 |
+
+Costs lower returns by construction, so their range excluding zero is not a finding. No correction for multiple comparisons.
 
 ## Each half on its own
 

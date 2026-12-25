@@ -1,6 +1,6 @@
 # Data Layer (Phase 1)
 
-Summary of the data infrastructure built in Phase 1: a survivorship-bias-free, historically-reconstructed S&P 500 universe with daily OHLCV, stored in SQLite (`stocks.db`, gitignored — not checked in). Full narrative of how this was built, and every bug found along the way, is in [`research_log.md`](research_log.md); this doc is the final-state snapshot.
+Summary of the data infrastructure built in Phase 1: a historically-reconstructed (incomplete, still survivor-tilted) S&P 500 universe with daily OHLCV, stored in SQLite (`stocks.db`, gitignored — not checked in). Full narrative of how this was built, and every bug found along the way, is in [`research_log.md`](research_log.md); this doc is the final-state snapshot.
 
 ## Schema
 

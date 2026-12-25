@@ -330,3 +330,25 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **What was built:** `export_demo.py` runs 48 combinations of the existing settings on the frozen data for a private web page. The page shows each month's trades, lets you change the rules, and compares real past members with today's. It holds summary results and top stocks, not price histories.
 
 **Care taken:** The page counts how many versions the viewer tries and warns that more tries make lucky results easier. The official result is still the base case fixed in advance. 2016-2026 stays locked.
+
+### 2026-12-25 — CORRECTION: "survivorship bias" was mostly the wrong name
+
+**What was wrong:** The 2026-12-24 entry blamed survivorship bias for the gap between real past members (11.3% a year) and today's members (16.4%). That gap mixes two mistakes. Found in a review William asked for before the presentation.
+
+**How it was separated:** `bias_split.py` adds a middle case, real past members without the companies that later left.
+
+| Average yearly points | All stocks | Winners bought | Losers shorted |
+|---|---|---|---|
+| Survivorship: later leavers dropped | +1.1 (0.2 to 2.2) | +1.6 (-0.5 to 3.6) | +4.7 (1.2 to 8.0) |
+| Look-ahead: companies added before they joined | +4.0 (3.0 to 5.1) | +8.8 (5.3 to 12.6) | +4.9 (0.8 to 8.9) |
+
+**Corrected conclusion:** Most of the gap is look-ahead, because today's list includes companies years before they were successful enough to join. The survivorship part is probably understated, since most departed companies are still missing. In the long-short portfolio the two push in opposite directions (Sharpe -0.13, then -0.24, then -0.11), and neither step is clearly different from zero. Exploratory.
+
+**Other findings from the review:**
+- April 2009 confirmed by a separate rebuild on the frozen data: 37 bought +0.1%, 37 shorted +56.9%, so -56.8% before costs and -56.9% after. Without that month the Sharpe is -0.03. Without March-May 2009 it is +0.07.
+- The Sharpe range is similar for block lengths of 1 to 24 months. Average return is -4.4% a year, Newey-West t = -0.5. The result is inconclusive. It does not show that momentum fails.
+- "Clear of luck" was the wrong label for costs, which lower returns by construction. Eight comparisons were made with no multiple-testing correction.
+- The first preliminary result (-0.20) was seen before the data recovery decisions. The rules were fixed before it, but the data work was not fully blind.
+- Using the excluded `GGP`, `NAV` and `PBG` prices leaves the Sharpe at -0.13. Three positions had no exit price and were given 0%.
+
+**What changed:** Survivorship-free claims removed from `README.md`, `docs/data_layer.md`, `docs/project_overview.md` and `build_database.py`. The README now states AI assistance. The sensitivity table and interactive page were relabelled. No price or result changed.

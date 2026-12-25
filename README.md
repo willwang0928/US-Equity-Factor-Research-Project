@@ -9,7 +9,7 @@ This project mirrors the core research loop (build factor → check IC → combi
 ## Plan
 
 **Phase 1 — Data Infrastructure**
-Clean OHLCV data pipeline for a US equity universe (starting with S&P 500), stored in SQLite. Uses *historical* index constituents (not just today's list) to avoid survivorship bias.
+Clean OHLCV data pipeline for a US equity universe (starting with S&P 500), stored in SQLite. Uses *historical* index constituents (not just today's list) to reduce survivorship bias.
 
 **Phase 2 — First Factor & Backtest Mechanics**
 Momentum factor. Self-implemented backtest loop: rank stocks → decile buckets → forward returns → IC/Sharpe.
@@ -29,11 +29,13 @@ Regression / gradient-boosted model combining the factors, using time-ordered cr
 ## Principles
 
 - No frictionless backtests — transaction costs and slippage are modeled from Phase 3 onward
-- No survivorship bias — historical index membership, including delisted/bankrupt names
+- Survivorship bias is measured, not solved: price coverage of real index members runs from 50% in 2000 to 86% in 2015, and most companies that left the index since 1996 are still missing (see [`docs/data_freeze.md`](docs/data_freeze.md)).
 - A genuine out-of-sample test set, reserved from the start and never tuned on
 - Honest reporting of results, strong or weak
 - A running research log (`docs/research_log.md`) documenting hypotheses, what worked, what didn't, and why each design decision was made
 
 ## Status
 
-Phase 1 complete — data layer built and quality-checked; see [`docs/data_layer.md`](docs/data_layer.md) for the final dataset shape and known limitations. Phase 2 (momentum factor + backtest loop) next.
+Phases 1 and 2 are complete: the data layer was audited and frozen, and a momentum backtest was run on 2000-2015. The result is inconclusive (Sharpe -0.13, 95% range -0.62 to 0.45). See [`docs/sensitivity.md`](docs/sensitivity.md), [`docs/bias_split.md`](docs/bias_split.md) and the [research log](docs/research_log.md). 2016-2026 is still locked.
+
+Most of the code was written with AI assistance (Claude). Design decisions and their reasons are in the research log.

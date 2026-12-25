@@ -1,6 +1,6 @@
 """
 Phase 1 data pipeline: reconstructs historical S&P 500 membership
-(survivorship-bias-free) and downloads split/dividend-adjusted daily OHLCV
+(incomplete, see docs/data_freeze.md) and downloads split/dividend-adjusted daily OHLCV
 for every historical constituent, storing both in stocks.db.
 
 Consolidated from USProjectTester.ipynb after the exploratory/debugging pass

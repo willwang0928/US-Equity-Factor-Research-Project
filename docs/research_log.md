@@ -308,3 +308,17 @@ Full before-and-after numbers: `docs/data_audit.md`.
 - Large 2008-2009 moves in banks and insurers (such as `GNW` and `LNC`) were left alone. No price was edited.
 
 **Rule from here:** The data does not change because of a backtest result. Fingerprints are in `docs/data_freeze.md`.
+
+### 2026-12-24 — Step 3 result on the frozen data
+
+**Base case:** Sharpe -0.13 (95% range -0.62 to 0.45), 2000-2015. No evidence that this momentum strategy worked. The worst month was April 2009 (-57%).
+
+**Which assumption mattered most:** None of the changes moved the long-short Sharpe by more than 0.10. Costs are the only effect that is clear of luck, and it is small. All of the others have ranges that include zero.
+
+**Hypothesis (company choice will matter substantially): not supported for the long-short Sharpe.** Using today's members changed it by +0.02 (range -0.16 to +0.22).
+
+**Follow-up, looked at after seeing that result, so it is exploratory:** Using today's members raised the average return of all stocks in the test from about 11.3% to 16.4% a year. It raised the winners we buy and the losers we short by similar amounts, so the effect mostly cancels in a long-short portfolio. A long-only investor would have been fooled; the long-short test hides the bias.
+
+**Limits:** Coverage is 50% in 2000 and 86% in 2015, so the "historical members" version is still survivor-tilted and the true gap may be larger. Lehman, Enron and WorldCom are missing. No borrowing fees.
+
+**Not done:** 2016-2026 is still locked. Settings were not changed after seeing results.

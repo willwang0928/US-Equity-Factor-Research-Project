@@ -292,3 +292,19 @@ Full before-and-after numbers: `docs/data_audit.md`.
 **Right companies wrongly rejected:** 33 name mismatches were read one by one. Six are the same company under a new name (`CNX`, `NOV`, `OI`, `PCG`, `TEL`, `XRAY`) and are listed with reasons in `identity.py`. The other 27 stay rejected, for example Chrysler against Citigroup.
 
 **Decided before rerunning the backtest,** so these choices were not influenced by its results.
+
+### 2026-12-24 — DATASET FROZEN (before running the backtest on it)
+
+**Recovered:** 148 of 610 missing companies accepted after the Tiingo pass, 147 after the final check. Usable coverage of real members rose from 34% to 50% in 2000, 49% to 70% in 2008, and 69% to 86% in 2015.
+
+**Still uneven:** 43% of companies removed for size were recovered, but only 13% of acquired ones. Lehman, Enron and WorldCom are still missing.
+
+**Provider check:** Yahoo and Tiingo pass the screening on 33 of 33 companies. This does not test companies only Tiingo has.
+
+**Final bad-price check:** Every one-day move above +60% or below -37% in 1998-12 to 2015-12 was read.
+- `KSU` rose 99.7% on its last day in the index. This looks like a missed split. The earlier limit only caught gains over 100%, so the check now looks for moves that match split ratios.
+- `JCI` before 2007-07-02 is Tyco's history, and the 53% drop is Tyco splitting into three companies. The longer download is not used, so `JCI` keeps our original prices.
+- `AES`, `HIG` and `WMB` also match split ratios, but both providers show the same moves, so they are kept.
+- Large 2008-2009 moves in banks and insurers (such as `GNW` and `LNC`) were left alone. No price was edited.
+
+**Rule from here:** The data does not change because of a backtest result. Fingerprints are in `docs/data_freeze.md`.

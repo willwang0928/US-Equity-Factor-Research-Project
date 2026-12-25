@@ -385,3 +385,7 @@ Even the most generous assumption about the missing failures does not make the r
 ### 2026-12-25 — Slides restyled and reworded
 
 New visual style, and a new backup slide for the stress tests (now six main and eight backup slides). Wording on the slides now matches the second review: "separate" index history, survivorship as suggestive only, and "33 of 33 tested companies". No price or result changed.
+
+### 2026-12-25 — AI statement moved to a backup slide
+
+William decided the talk should focus on the research question, design decisions, evaluation and findings. The AI statement was removed from the last main slide. AI-assisted programming is mentioned once when the project is introduced, and the full breakdown stays as a backup slide. The README statement is unchanged. No price or result changed.

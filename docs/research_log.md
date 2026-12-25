@@ -352,3 +352,7 @@ Full before-and-after numbers: `docs/data_audit.md`.
 - Using the excluded `GGP`, `NAV` and `PBG` prices leaves the Sharpe at -0.13. Three positions had no exit price and were given 0%.
 
 **What changed:** Survivorship-free claims removed from `README.md`, `docs/data_layer.md`, `docs/project_overview.md` and `build_database.py`. The README now states AI assistance. The sensitivity table and interactive page were relabelled. No price or result changed.
+
+### 2026-12-25 — Presentation prepared
+
+Six main slides and seven backup slides for the Zheng interview (2026-12-28), using only numbers from the frozen results. The talk presents the Sharpe result as inconclusive, labels the bias split as exploratory, says that most companies that left are still missing, and states that AI wrote most of the code.
